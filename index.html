@@ -191,6 +191,10 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--ink);outline-of
 #score.bump{animation:bump .25s}
 #nextIcon{height:40px}
 #combo{position:absolute;left:36px;top:12px;margin:0;z-index:2;pointer-events:none}
+html{overflow:hidden}
+#frame{position:fixed!important}
+.port #left,.port #right{width:104px;top:90px}.port #left{left:6px}.port #right{right:6px}
+.port #stage{padding:4px 4px 8px}
 </style>
 </head>
 <body>
@@ -275,7 +279,7 @@ const INK='#4b3a78',K='fruitmerge';
 const FONT='"Baloo 2","Fredoka","Nunito","Varela Round","Comic Sans MS","Chalkboard SE","Trebuchet MS",system-ui,sans-serif';
 
 /* ================= constants ================= */
-const VW=1316,VH=680,L=30,R=1286,FLOOR=640,DANGER=178,SPAWN_Y=74;
+const PORT=innerHeight>innerWidth,VW=PORT?720:1316,VH=PORT?1100:680,L=30,R=VW-30,FLOOR=VH-40,DANGER=178,SPAWN_Y=74;
 const NAMES=['Cherry','Nho','Chanh','Cam','Chuối','Đào','Táo','Dứa','Dừa','Xoài','Dưa hấu'];
 const RAD=[13,18,23,28,34,41,48,56,65,75,87],MAXL=RAD.length-1;
 const SCORE=[0,3,6,10,15,21,28,36,45,55,66];
@@ -448,6 +452,9 @@ function updRing(){$$('#ringSvg .cf').forEach(g=>{const l=+g.dataset.l;g.classLi
 /* ================= game state ================= */
 const svg=$('#board'),gF=$('#fruits'),gHeld=$('#held'),gFx=$('#fx'),guide=$('#guide'),dline=$('#dline');
 svg.setAttribute('viewBox',`6 28 ${VW-12} ${VH-28}`);
+if(PORT){const set=(sel,a)=>svg.querySelectorAll(sel).forEach(e=>{for(const k in a)e.setAttribute(k,a[k])});
+  set('rect[width="1256"]',{width:R-L,height:FLOOR-120});set('#dline',{x2:R});set('rect[x="1286"]',{x:R,height:FLOOR-70});set('rect[x="10"][y="96"]',{height:FLOOR-70});
+  set('rect[y="640"]',{y:FLOOR,width:VW-20});set('path[d^="M18 "]',{d:`M18 108 L18 ${FLOOR-80}`});set('path[d^="M1294"]',{d:`M${R+8} 108 L${R+8} ${FLOOR-80}`});set('path[d^="M30 650"]',{d:`M30 ${FLOOR+10} L${R-10} ${FLOOR+10}`})}
 let G=null,raf=0,last=0,acc=0,uid=0;
 const easeOutBack=t=>{const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 function rndLevel(){const w=[26,26,20,16,12];let r=Math.random()*100,i=0;for(;i<4;i++){if((r-=w[i])<0)break}return i}
@@ -647,7 +654,7 @@ function setTheme(i){const t=THEMES[i]||THEMES[0];i=THEMES.indexOf(t);const f=$(
  $$('#swatches button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i))}
 THEMES.forEach((t,i)=>{const b=document.createElement('button');b.title=t[0];b.setAttribute('aria-label',t[0]);b.style.background=t[1];b.onclick=()=>{setTheme(i);ensureAudio();sfx.click()};$('#swatches').appendChild(b)});
 setTheme(store.get(K+'_theme',0));
-function fit(){$('#frame').style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1280,innerHeight/720)})`}
+function fit(){const st=$('#frame'),p=innerHeight>innerWidth,w=p?720:1280,h=p?1280:720;st.classList.toggle('port',p);st.style.width=w+'px';st.style.height=h+'px';st.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/w,innerHeight/h)})`}
 addEventListener('resize',fit);fit();
 if(location.hash==='#debug')window.__d={get G(){return G},startGame,endGame,drop,mk:(...a)=>mk(...a),physics,doMerges,store};
 })();
